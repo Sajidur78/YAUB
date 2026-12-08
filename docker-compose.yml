@@ -10,6 +10,7 @@ services:
       - ./mongo-data:/data/db
 
   yaub:
+    image: ghcr.io/sajidur78/yaub:latest
     restart: unless-stopped
     build: src/
     env_file:
