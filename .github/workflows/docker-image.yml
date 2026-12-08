@@ -25,4 +25,4 @@ jobs:
         with:
           context: ./src
           push: true
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/sajidur78/yaub:latest
