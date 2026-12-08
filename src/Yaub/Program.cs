@@ -33,7 +33,12 @@ if (botToken.Length == 0)
 foreach (var token in botToken)
 {
     var collection = new StorageCollection(dbPath, "Yaub");
-    var services = new ServiceCollection().AddSingleton(collection);
+    var modals = new ModalHandler();
+
+    var services = new ServiceCollection()
+        .AddSingleton(collection)
+        .AddSingleton(modals)
+        .BuildServiceProvider();
 
     var discord = new DiscordClient(new()
     {
@@ -43,10 +48,16 @@ foreach (var token in botToken)
         Token = token
     });
 
+    discord.ModalSubmitted += async (s, e) =>
+    {
+        using var scope = services.CreateScope();
+        await modals.HandleSubmit(s, scope.ServiceProvider, e).ConfigureAwait(false);
+    };
+
     var commands = discord.UseCommandsNext(new()
     {
         StringPrefixes = ["!"],
-        Services = services.BuildServiceProvider()
+        Services = services
     });
 
     var slash = discord.UseSlashCommands(new()

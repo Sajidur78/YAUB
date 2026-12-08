@@ -17,6 +17,9 @@ public class Storage
     public Task<bool> Contains(string key)
         => Cache.ContainsKey(key) ? Task.FromResult(true) : Items.ContainsAsync(key);
 
+    public Task<T?> Get<T>() where T : ISerializable
+        => Get<T>(T.StorageKey);
+
     public async Task<T?> Get<T>(string key)
     {
         if (Cache.TryGetValue(key, out var value))
@@ -31,6 +34,9 @@ public class Storage
         Cache.Add(key, item.Value);
         return result;
     }
+
+    public Task<T> GetOrCreate<T>() where T : ISerializable, new()
+        => GetOrCreate<T>(T.StorageKey);
 
     public async Task<T> GetOrCreate<T>(string key) where T : new()
     {
